@@ -129,7 +129,7 @@ h1 {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin: 28px 0 18px;
 }
@@ -166,7 +166,8 @@ h1 {
 
 .search input,
 .assign input,
-dialog input {
+dialog input,
+dialog select {
   min-width: 220px;
   background: #0e130f;
   border: 1px solid var(--line);
@@ -236,7 +237,8 @@ h2 {
   color: var(--paused);
 }
 
-.status[data-status="error"] {
+.status[data-status="error"],
+.status[data-status="stale"] {
   color: var(--error);
 }
 
@@ -305,7 +307,9 @@ dialog label,
     grid-template-columns: 1fr 1fr;
   }
 
-  .search input {
+  .search input,
+  dialog input,
+  dialog select {
     width: 100%;
     min-width: 0;
   }

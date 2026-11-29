@@ -1,7 +1,8 @@
-# Bot fleet
+# Worker fleet
 
-React console for a local fleet of bots. Run it from Cursor and open it in
-your browser. Playwright covers the management flows.
+React console for the Earth2Studio GPU and CPU workers. Run it from Cursor
+and open it in your browser. Playwright covers registration, heartbeats, and
+job assignment.
 
 ## Run in Cursor
 
@@ -11,7 +12,7 @@ Install once from the repository root:
 npm run fleet:install
 ```
 
-Start the app:
+Start the fleet API and the console:
 
 ```bash
 npm run dev
@@ -20,7 +21,10 @@ npm run dev
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). In Cursor, run
 **Simple Browser: Show** and enter that address.
 
-The fleet is stored in this browser. A refresh keeps your bots.
+The page talks to the fleet API at
+[http://127.0.0.1:8010/v1/fleet](http://127.0.0.1:8010/v1/fleet).
+The same routes are mounted on the inference server. The sample workers
+live in that API process. Restarting `npm run dev` restores them.
 
 ## Test with Playwright
 
@@ -28,4 +32,4 @@ The fleet is stored in this browser. A refresh keeps your bots.
 npm test
 ```
 
-That starts the same dev server and runs the browser tests.
+That starts the API and the console, then runs the browser tests.

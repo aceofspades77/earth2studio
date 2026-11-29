@@ -59,6 +59,7 @@ from earth2studio.serve.server.dependencies import (
     InferenceQueue,
     SyncRedis,
 )
+from earth2studio.serve.server.fleet_api import router as fleet_router
 from earth2studio.serve.server.health import check_all_services
 from earth2studio.serve.server.redis_factory import (
     create_async_redis_client,
@@ -260,6 +261,7 @@ app.add_middleware(
     allow_methods=config.cors.allow_methods,
     allow_headers=config.cors.allow_headers,
 )
+app.include_router(fleet_router)
 
 
 # Workflow execution models are defined below
