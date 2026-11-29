@@ -162,7 +162,22 @@ def test_fleet_routes_round_trip():
     get_fleet().reset()
 
 
-def test_serve_app_exposes_fleet_routes():
+def test_register_rejects_overlong_fields_and_a_full_fleet():
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    fleet = FleetRegistry(now=lambda: now, max_workers=6)
+
+    with pytest.raises(FleetError):
+        fleet.register(name="n" * 81, kind="gpu", role="inference")
+    with pytest.raises(FleetError):
+        fleet.assign("gpu-inference", "t" * 281)
+
+    fleet.register(name="One more", kind="cpu", role="inference")
+    with pytest.raises(FleetError) as exc:
+        fleet.register(name="Past the cap", kind="cpu", role="inference")
+    assert exc.value.status_code == 400
+
+
+def test_inference_server_does_not_mount_fleet_routes():
     pytest.importorskip("fastapi")
     try:
         from earth2studio.serve.server.main import app
@@ -170,4 +185,4 @@ def test_serve_app_exposes_fleet_routes():
         pytest.skip(str(exc))
 
     paths = {getattr(route, "path", "") for route in app.routes}
-    assert "/v1/fleet" in paths
+    assert not any(path.startswith("/v1/fleet") for path in paths)

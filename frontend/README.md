@@ -23,8 +23,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). In Cursor, run
 
 The page talks to the fleet API at
 [http://127.0.0.1:8010/v1/fleet](http://127.0.0.1:8010/v1/fleet).
-The same routes are mounted on the inference server. The sample workers
-live in that API process. Restarting `npm run dev` restores them.
+That API listens only on this machine. It is not mounted on the inference
+server. Restarting `npm run dev` restores the sample workers.
 
 ## Test with Playwright
 

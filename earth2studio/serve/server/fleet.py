@@ -40,6 +40,10 @@ WORKER_ROLES: tuple[str, ...] = (
 )
 
 _STALE_AFTER = timedelta(seconds=60)
+_MAX_NAME = 80
+_MAX_ROLE = 64
+_MAX_TASK = 280
+_MAX_WORKERS = 64
 
 
 class FleetError(Exception):
@@ -56,6 +60,12 @@ class FleetError(Exception):
     def __init__(self, message: str, status_code: int = 400) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+def _bounded(value: str, limit: int, label: str) -> str:
+    if len(value) > limit:
+        raise FleetError(f"{label} must be {limit} characters or fewer.", 400)
+    return value
 
 
 @dataclass
@@ -99,17 +109,19 @@ def _job_id() -> str:
 class FleetRegistry:
     """Register workers, record heartbeats, and assign jobs.
 
-    The registry is the status source for the fleet console. The same object
-    backs the routes mounted on the inference server. State stays in this
-    process so the console can run without Redis or a GPU.
+    The registry is the status source for the local fleet console. It is not
+    mounted on the inference server. State stays in this process so the
+    console can run without Redis or a GPU.
     """
 
     def __init__(
         self,
         stale_after: timedelta = _STALE_AFTER,
         now: Callable[[], datetime] | None = None,
+        max_workers: int = _MAX_WORKERS,
     ) -> None:
         self._stale_after = stale_after
+        self._max_workers = max_workers
         self._now = now or (lambda: datetime.now(timezone.utc))
         self._lock = threading.Lock()
         self._workers: dict[str, Worker] = {}
@@ -145,9 +157,9 @@ class FleetRegistry:
         FleetError
             If the name, kind, or role is invalid.
         """
-        worker_name = name.strip()
-        worker_role = role.strip()
-        worker_task = task.strip()
+        worker_name = _bounded(name.strip(), _MAX_NAME, "Name")
+        worker_role = _bounded(role.strip(), _MAX_ROLE, "Role")
+        worker_task = _bounded(task.strip(), _MAX_TASK, "Task")
         if not worker_name or not worker_role:
             raise FleetError("Name and role are required.", 400)
         if kind not in ("gpu", "cpu"):
@@ -164,6 +176,8 @@ class FleetRegistry:
             job_id=_job_id() if worker_task else None,
         )
         with self._lock:
+            if len(self._workers) >= self._max_workers:
+                raise FleetError("The fleet is full.", 400)
             self._workers[worker.id] = worker
             view = self._view(worker)
         logger.info(f"Registered {worker.kind} worker {worker.name} ({worker.role})")
@@ -213,7 +227,7 @@ class FleetRegistry:
         FleetError
             If the worker does not exist.
         """
-        job_task = task.strip()
+        job_task = _bounded(task.strip(), _MAX_TASK, "Task")
         with self._lock:
             worker = self._require(worker_id)
             updated = replace(
