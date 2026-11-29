@@ -1,0 +1,9 @@
+{
+  "name": "earth2studio",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "test": "npm --prefix frontend test",
+    "fleet:install": "npm --prefix frontend install && npm --prefix frontend run browsers && python3 -m venv frontend/.venv && frontend/.venv/bin/pip install -r frontend/requirements.txt"
+  }
+}

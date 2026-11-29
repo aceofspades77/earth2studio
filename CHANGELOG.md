@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a local worker fleet API and React console in `frontend/` for
+  registering GPU and CPU workers, heartbeats, and jobs.
+
 ### Changed
 
 ### Deprecated
